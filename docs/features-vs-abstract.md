@@ -1,0 +1,32 @@
+# SpendWise – Abstract Claims vs. Implementation Traceability Matrix
+**Course:** Bachelor of Computer Applications (BCA) Final-Year Project  
+**System:** SpendWise – A Web-Based Personal Expense Management System  
+**Evaluation Standard:** 100% Strict Traceability (Done / Partial / Not Done)  
+
+---
+
+## Traceability Matrix
+
+| # | Specification / Abstract Claim | Implementation File(s) | Status | Evidence & Verification Notes |
+|---|---|---|---|---|
+| **1.1** | **User Registration** with password hashing & auto-seeded default categories | `src/app/(auth)/register/page.tsx`<br>`src/lib/actions/auth.actions.ts`<br>`src/lib/services/category-defaults.ts` | **Done** | Bcrypt with 12 salt rounds; executes inside transaction creating user and 13 standard categories. |
+| **1.2** | **User Login & Session Security** with rate limiting | `src/app/(auth)/login/page.tsx`<br>`src/lib/actions/auth.actions.ts`<br>`src/lib/services/rate-limiter.ts`<br>`src/lib/auth/session.ts` | **Done** | Stateless `jose` signed JWT in `httpOnly` secure cookie. Sliding window rate limiter locks after 5 failed attempts. |
+| **1.3** | **Protected Routes & Multi-Tenant User Scoping** | `src/middleware.ts`<br>`src/app/(dashboard)/layout.tsx`<br>`src/lib/auth/session.ts` | **Done** | Next.js middleware intercepts all `/dashboard`, `/transactions`, `/budgets`, etc. Every DB query is scoped to `user.id`. |
+| **2.1** | **Transaction CRUD** (Income & Expense with amount, date, category, note) | `src/lib/actions/transaction.actions.ts`<br>`src/lib/validations/transaction.schema.ts`<br>`src/app/(dashboard)/transactions/page.tsx` | **Done** | Full add, edit, and delete support with modal forms. Amounts stored strictly as `Decimal(12,2)`. |
+| **2.2** | **Transaction Search, Filtering & Pagination** | `src/lib/actions/transaction.actions.ts`<br>`src/app/(dashboard)/transactions/page.tsx` | **Done** | Real-time text search on notes, filtering by type (`ALL`, `INCOME`, `EXPENSE`), category dropdown, and start/end date range. |
+| **3.1** | **Default Categories Seeding** | `src/lib/services/category-defaults.ts`<br>`prisma/seed.ts` | **Done** | 13 default categories (Salary, Freelance, Food & Dining, Rent & Housing, Transport, Utilities, Shopping, etc.). |
+| **3.2** | **Custom Category Management** (Name, Type, Color) | `src/app/(dashboard)/categories/page.tsx`<br>`src/lib/actions/category.actions.ts`<br>`src/lib/validations/category.schema.ts` | **Done** | User can create custom categories with tailored colors and select between Income and Expense streams. |
+| **3.3** | **Category Deletion Guard** (Referential integrity protection) | `src/lib/actions/category.actions.ts`<br>`src/app/(dashboard)/categories/page.tsx`<br>`prisma/schema.prisma` | **Done** | `ON DELETE RESTRICT` foreign key plus server action query checking `_count.transactions > 0`. Displays descriptive alert. |
+| **4.1** | **Monthly Budget Planning** (Category & Overall Budget) | `src/lib/actions/budget.actions.ts`<br>`src/app/(dashboard)/budgets/page.tsx`<br>`src/lib/validations/budget.schema.ts` | **Done** | Configurable for any month/year. Overall monthly budget configured with `categoryId: null`. |
+| **4.2** | **Budget Progress Tracking & Color Coded Thresholds** | `src/app/(dashboard)/budgets/page.tsx`<br>`src/lib/services/budget-engine.ts` | **Done** | Visual progress bars: Green (<80%), Amber (80% - 99.99%), Red (>=100% Exceeded) with remaining/overspent display. |
+| **5.1** | **Threshold Notification Generation** (80% Approaching & 100% Exceeded) | `src/lib/services/budget-engine.ts`<br>`src/lib/actions/transaction.actions.ts` | **Done** | Evaluated on transaction create, update, and delete for both category and overall budgets. |
+| **5.2** | **Notification De-duplication Guarantee** | `src/lib/services/budget-engine.ts`<br>`prisma/schema.prisma` | **Done** | Compound unique index `[userId, budgetId, threshold, month, year]` guarantees zero duplicate alerts. |
+| **5.3** | **In-App Notification Center & Bell Counter** | `src/app/(dashboard)/notifications/page.tsx`<br>`src/components/layout/app-shell.tsx`<br>`src/lib/actions/notification.actions.ts` | **Done** | Topbar bell icon with dynamic unread indicator dot, notifications page, "Mark as Read", and "Mark All as Read". |
+| **6.1** | **Monthly Financial Report** (Donut, Daily Bar, Top Categories) | `src/app/(dashboard)/reports/page.tsx`<br>`src/lib/services/report-service.ts`<br>`src/components/reports/CategoryDonutChart.tsx`<br>`src/components/reports/DailySpendingChart.tsx` | **Done** | Total income, expenses, net savings, savings rate, Recharts donut breakdown, day-by-day spending bars, ranked top categories table. |
+| **6.2** | **Yearly Financial Report** (Grouped Bars, Savings Line, Annual Totals) | `src/app/(dashboard)/reports/page.tsx`<br>`src/lib/services/report-service.ts`<br>`src/components/reports/IncomeExpenseBarChart.tsx`<br>`src/components/reports/SavingsTrendLineChart.tsx` | **Done** | Grouped income vs expense comparison bars across Jan-Dec, net savings line trajectory, annual totals, and category breakdown cards. |
+| **7.1** | **Fintech Consolidated Dashboard** | `src/app/(dashboard)/dashboard/page.tsx`<br>`src/components/reports/CategoryDonutChart.tsx` | **Done** | Current month overview cards, budget targets progress widget, recent 5 transactions list, and spending-by-category donut chart. |
+| **8.1** | **Precision Money & Relational Portability** | `prisma/schema.prisma`<br>`src/lib/utils/currency.ts` | **Done** | `Decimal(12,2)` used everywhere. Standard SQL types portable to PostgreSQL with a 1-line datasource provider switch. |
+| **8.2** | **Timezone-Safe Month Boundaries** | `src/lib/utils/dates.ts` | **Done** | Month start/end computed strictly in UTC without local timezone boundary shifting. |
+| **8.3** | **Indian Rupee Formatting (`₹`)** | `src/lib/utils/currency.ts` | **Done** | Formatted via centralized `Intl.NumberFormat("en-IN")` with tabular number font alignment. |
+| **9.1** | **Responsive Design & Accessibility** | `src/components/layout/app-shell.tsx`<br>`src/app/globals.css` | **Done** | Collapsible mobile drawer, semantic headings, ARIA attributes, keyboard-navigable forms, dark mode toggle. |
+| **9.2** | **Comprehensive Test Suite** | `tests/unit/*.test.ts` (10 test suites, 45 tests) | **Done** | Covers passwords, JWT session, rate limiting, budget threshold boundaries (79.99%, 80%, 99.99%, 100%, 120%), reports, dates, and currency. |
