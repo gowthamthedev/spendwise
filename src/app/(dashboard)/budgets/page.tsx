@@ -42,8 +42,8 @@ interface BudgetItem {
 }
 
 export default function BudgetsPage() {
-  const [selectedMonth, setSelectedMonth] = useState(11); // default Nov
-  const [selectedYear, setSelectedYear] = useState(2026); // default 2026
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
   const [loading, setLoading] = useState(true);
 
   const [overallBudget, setOverallBudget] = useState<BudgetItem | null>(null);

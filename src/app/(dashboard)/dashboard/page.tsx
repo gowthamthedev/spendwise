@@ -34,8 +34,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  const currentMonth = searchParams?.month ? parseInt(searchParams.month) : 11;
-  const currentYear = searchParams?.year ? parseInt(searchParams.year) : 2026;
+  const now = new Date();
+  const currentMonth = searchParams?.month ? parseInt(searchParams.month) : (now.getMonth() + 1);
+  const currentYear = searchParams?.year ? parseInt(searchParams.year) : now.getFullYear();
 
   // Fetch report data & budgets for selected month in parallel
   const [reportData, budgetData, recentTransactions, unreadNotifications] =
@@ -60,7 +61,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   // Compute daily safe spend pace
   const daysInMonth = new Date(Date.UTC(currentYear, currentMonth, 0)).getUTCDate();
-  const currentDay = 11; // Nov 11
+  const isCurrentPeriod = currentMonth === (now.getMonth() + 1) && currentYear === now.getFullYear();
+  const currentDay = isCurrentPeriod ? now.getDate() : 1;
   const daysRemaining = Math.max(1, daysInMonth - currentDay);
   let dailySafeSpend: number | null = null;
   if (overallBudget) {
@@ -70,6 +72,63 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   return (
     <div className="space-y-6">
+      {/* Welcome Onboarding Card for New Users */}
+      {recentTransactions.length === 0 && !overallBudget && (
+        <div className="p-6 rounded-2xl bg-gradient-to-r from-[#14284B] to-[#1A3959] text-white shadow-sm space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center font-bold text-lg shrink-0">
+              👋
+            </div>
+            <div>
+              <h2 className="text-base font-bold">Welcome to SpendWise, {user.name}!</h2>
+              <p className="text-xs text-slate-300">
+                Your account is ready with default categories. Here is how to get started:
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <Link
+              href="/transactions"
+              className="p-3.5 rounded-xl bg-white/10 hover:bg-white/15 transition text-xs space-y-1 border border-white/10 block"
+            >
+              <p className="font-bold text-white flex items-center justify-between">
+                <span>1. Add Income or Expense</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Record your salary or first spend with category tags.
+              </p>
+            </Link>
+
+            <Link
+              href="/budgets"
+              className="p-3.5 rounded-xl bg-white/10 hover:bg-white/15 transition text-xs space-y-1 border border-white/10 block"
+            >
+              <p className="font-bold text-white flex items-center justify-between">
+                <span>2. Set Budget Limits</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Define monthly spending caps to get 80% & 100% threshold alerts.
+              </p>
+            </Link>
+
+            <Link
+              href="/categories"
+              className="p-3.5 rounded-xl bg-white/10 hover:bg-white/15 transition text-xs space-y-1 border border-white/10 block"
+            >
+              <p className="font-bold text-white flex items-center justify-between">
+                <span>3. Explore Categories</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Add custom categories with personalized colors.
+              </p>
+            </Link>
+          </div>
+        </div>
+      )}
       {/* Welcome Banner with Month Navigator */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
@@ -413,6 +472,18 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                   </div>
                 </div>
               ))}
+
+              {categoryBudgets.length === 0 && !overallBudget && (
+                <div className="py-6 text-center text-xs text-slate-400">
+                  <p>No budgets configured for this month.</p>
+                  <Link
+                    href="/budgets"
+                    className="mt-2 inline-block font-semibold text-[#14284B] dark:text-[#9CC3E6] hover:underline"
+                  >
+                    + Set Monthly Targets →
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 

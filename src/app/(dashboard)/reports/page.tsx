@@ -30,13 +30,13 @@ export default function ReportsPage() {
   const [activeTab, setActiveTab] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
 
   // Monthly State
-  const [month, setMonth] = useState(11); // Nov
-  const [year, setYear] = useState(2026);
+  const [month, setMonth] = useState(() => new Date().getMonth() + 1);
+  const [year, setYear] = useState(() => new Date().getFullYear());
   const [monthlyData, setMonthlyData] = useState<any>(null);
   const [monthlyLoading, setMonthlyLoading] = useState(true);
 
   // Yearly State
-  const [yearlyYear, setYearlyYear] = useState(2026);
+  const [yearlyYear, setYearlyYear] = useState(() => new Date().getFullYear());
   const [yearlyData, setYearlyData] = useState<any>(null);
   const [yearlyLoading, setYearlyLoading] = useState(true);
 
