@@ -16,7 +16,10 @@ const PROTECTED_ROUTES = [
 const AUTH_ROUTES = ["/login", "/register"];
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.JWT_SECRET || "spendwise_super_secure_secret_key_change_in_production_32chars_min";
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error("JWT_SECRET must be set and at least 32 characters long.");
+  }
   return new TextEncoder().encode(secret);
 }
 
